@@ -252,6 +252,9 @@ let store=(()=>{const s=ls(KEY);return s&&s.results?s:{results:{},tries:0,attemp
 const save=()=>ls(KEY,store);
 /* ---------- 作答紀錄：離開畫面、重新整理、中途回目錄、各部分時間 ---------- */
 const LOG=()=>{store.log=store.log||{away:0,awayMs:0,reload:0,quit:0,secMs:{}};return store.log};
+/* 離開畫面扣分：每離開一次，百分制扣 AWAY_PENALTY 分，沒有上限（最低 0 分） */
+const AWAY_PENALTY=5;
+function finalPct(sc,tt){const raw=tt?Math.round(sc/tt*1000)/10:0,cut=MODE==="class"?LOG().away*AWAY_PENALTY:0;return{raw,cut,pct:Math.max(0,Math.round((raw-cut)*10)/10)}}
 const inTest=()=>!!store.t0&&!(MODE==="class"&&store.submitted);
 let awayAt=0,asking=false;
 function goAway(){if(!asking&&inTest()&&!awayAt)awayAt=Date.now()}
@@ -300,7 +303,7 @@ function home(){
   if(MODE==="class"&&!student)return signin();
   const done=SECTIONS.filter(s=>store.results[s.id]).length,all=done===SECTIONS.length;
   const lede=MODE==="class"
-    ?`這次考試有 ${SECTIONS.length} 個部分，一共 ${Q.length} 題。每個部分只能做一次，做的時候不會告訴你答案。全部做完以後按「交卷」，成績會自動送給老師，然後你就可以看答案和說明。<br><b>注意：考試的時候請不要離開這個畫面或切換到別的 App，系統會記錄作答時間和離開的次數。</b>`
+    ?`這次考試有 ${SECTIONS.length} 個部分，一共 ${Q.length} 題。每個部分只能做一次，做的時候不會告訴你答案。全部做完以後按「交卷」，成績會自動送給老師，然後你就可以看答案和說明。<br><b style="color:var(--bad)">注意：考試的時候不可以離開這個畫面，也不可以切換到別的 App 或分頁。每離開一次扣 5 分（100 分制），離開幾次就扣幾次，沒有上限。</b>`
     :`同學，你好！這次測驗有 ${SECTIONS.length} 個部分，一共 ${Q.length} 題。每題做完會馬上告訴你對不對。全部做完，把成績傳給老師。<br>（系統會記錄作答時間和離開畫面的次數，成績單上老師看得到。）`;
   const locked=MODE==="class";
   app.innerHTML=`${header()}
@@ -502,7 +505,7 @@ function reportText(){
   let sc=0,tt=0;
   SECTIONS.forEach(s=>{const r=store.results[s.id],n=Q.filter(q=>q.s===s.id).length;
     tt+=n;const ms=LOG().secMs[s.id];if(r){sc+=r.score;lines.push(`${s.name}：${r.score}/${r.total}${ms?`（${dur(ms)}）`:""}`)}else lines.push(`${s.name}：還沒做（0/${n}）`)});
-  lines.push("",`總分：${sc}/${tt}`+(tt?`（${Math.round(sc/tt*100)}%）`:""));
+  lines.push("",`總分：${sc}/${tt}`+(tt?`（${Math.round(sc/tt*100)}%）`:""));{const f=finalPct(sc,tt);if(f.cut)lines.push(`離開畫面扣分：-${f.cut}　最後成績：${f.pct} 分`)}
   if(MODE==="tutor")lines.push(`練習次數：${store.tries||0}`);
   lines.push("","作答紀錄：",...logLines());
   const wr=[];SECTIONS.forEach(s=>{const r=store.results[s.id];if(r)r.wrong.forEach(w=>wr.push(`・[${s.name}] ${w.q}　我選：${w.given}　答案：${w.right}${(r.fixed||[]).includes(w.id)?"（已訂正）":""}`))});
@@ -542,16 +545,16 @@ async function submit(){
   const secs={};SECTIONS.forEach(s=>{const r=store.results[s.id],ms=LOG().secMs[s.id];secs[s.name]=r?`${r.score}/${r.total}${ms?`（${dur(ms)}）`:""}`:`0/${Q.filter(q=>q.s===s.id).length}（沒做）`});
   const lg=LOG();
   if(store.t0)secs["開始時間"]=hhmm(store.t0);
-  secs["離開畫面"]=`${lg.away}次${lg.away?`，共${dur(lg.awayMs)}`:""}`;
+  secs["離開畫面"]=`${lg.away}次${lg.away?`，共${dur(lg.awayMs)}`:""}`;const fp=finalPct(sc,tt);secs["扣分"]=`-${fp.cut}（原始 ${fp.raw}%）`;
   secs["重新整理"]=`${lg.reload}次`;
   secs["中途回目錄"]=`${lg.quit}次`;
   const wrong=[];SECTIONS.forEach(s=>{const r=store.results[s.id];if(r)r.wrong.forEach(w=>wrong.push(`[${s.name}] ${w.q} → ${w.given}（答案：${w.right}）`))});
   const now=Date.now();
   const payload={lesson:lessonCode,lessonTitle:`第${L.no}課 ${L.title}`,klass:student.klass,seat:student.seat,name:student.name,
-    attempt:store.attempt||1,score:sc,max:tt,pct:tt?Math.round(sc/tt*1000)/10:0,sections:secs,sectionOrder:Object.keys(secs),log:{start:store.t0?new Date(store.t0).toISOString():"",away:lg.away,awaySec:Math.round(lg.awayMs/1000),reload:lg.reload,quit:lg.quit},
+    attempt:store.attempt||1,score:sc,max:tt,pct:fp.pct,rawPct:fp.raw,penalty:fp.cut,sections:secs,sectionOrder:Object.keys(secs),log:{start:store.t0?new Date(store.t0).toISOString():"",away:lg.away,awaySec:Math.round(lg.awayMs/1000),reload:lg.reload,quit:lg.quit},
     wrong:wrong.join("\n"),minutes:store.t0?Math.round((now-store.t0)/600)/100:"",submittedAt:new Date(now).toISOString()};
   store.submitted=true;store.payload=payload;save();
-  app.innerHTML=`${header()}<div class="card"><div class="total">${sc}<small> / ${tt}</small></div>
+  app.innerHTML=`${header()}<div class="card"><div class="total">${sc}<small> / ${tt}</small></div>${fp.cut?`<p class="note" style="color:var(--bad)">離開畫面 ${lg.away} 次，扣 ${fp.cut} 分。最後成績：<b>${fp.pct}</b> 分（100 分制）</p>`:`<p class="note">最後成績：<b>${fp.pct}</b> 分（100 分制）</p>`}
     <div id="st" class="status wait">正在把成績送給老師……</div>
     <div class="row"><button class="btn primary" id="review" disabled>看答案和說明</button><button class="btn" id="home">回目錄</button></div></div>
     <div class="card" id="bk" hidden><h2>備用：傳給老師</h2><p class="note">如果成績沒送出去，請按「複製」，貼給老師。</p><textarea id="rep" readonly>${esc(text)}</textarea>
