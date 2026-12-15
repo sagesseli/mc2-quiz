@@ -1,10 +1,12 @@
 /**
- * 時代華語2 完課測驗 — 成績接收程式（Google Apps Script）第 2 版
+ * 時代華語2 完課測驗 — 成績接收程式（Google Apps Script）第 3 版
  *
  * 學生交卷後，這個程式會：
  *   1. 在「作答紀錄」加一列（每一次交卷一列，含各大題分數、錯題、作答時間）
  *   2. 在「成績冊－班級名稱」寫分數（一班一張，例如「成績冊－國專部G春」）
  *      第 2 列「測驗日期」會在那一課第一個人交卷時自動填上日期
+ *   3. 不是 L01～L16 的小考（例如「親戚稱謂」），另外寫進一張用小考名稱命名的分頁
+ *      每次交卷一列，所有班級都在同一張，用「班級」欄分辨
  */
 
 // 成績要寫進的試算表
@@ -29,7 +31,8 @@ function doPost(e) {
     log.appendRow([new Date(), d.lesson, d.klass, String(d.seat || ""), d.name, d.attempt,
                    d.score, d.max, d.pct / 100, d.minutes, secText, d.wrong]);
     log.getRange(log.getLastRow(), 9).setNumberFormat("0.0%");
-    updateBook_(ss, d);
+    if (lessons_().indexOf(d.lesson) >= 0) updateBook_(ss, d);
+    else quizSheet_(ss, d);
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -39,7 +42,7 @@ function doPost(e) {
 }
 
 function doGet() {
-  return json_({ ok: true, msg: "成績接收程式正常運作中（第 2 版）" });
+  return json_({ ok: true, msg: "成績接收程式正常運作中（第 3 版）" });
 }
 
 function lessons_() {
@@ -101,6 +104,22 @@ function updateBook_(ss, d) {
     cell.setValue(score).setBackground(null).setFontColor(null).setHorizontalAlignment("center");
   }
   if (d.attempt > 1) cell.setNote("交卷 " + d.attempt + " 次，最新一次 " + score + " 分");
+}
+
+// 單元小考：一張分頁一份小考
+const QUIZ_HEAD = ["交卷時間", "班級", "學號", "姓名", "最後成績", "原始分數", "扣分", "離開次數", "離開紀錄", "開始時間", "作答分鐘", "各大題", "錯題"];
+function quizSheet_(ss, d) {
+  const sh = sheet_(ss, String(d.lesson || "其他小考"), QUIZ_HEAD);
+  const lg = d.log || {};
+  const leaves = (lg.leaves || []).map((l, i) => (i + 1) + ". " + l.out + "→" + l.back + "（" + l.sec + "秒，" + (l.why || "") + "）").join("\n");
+  const sec = d.sections || {};
+  const secText = (d.sectionOrder || Object.keys(sec))
+    .filter(k => /^[一二三四五六七八九十]/.test(k)).map(k => k + " " + sec[k]).join("｜");
+  sh.appendRow([new Date(), d.klass, String(d.seat || ""), d.name, d.pct, d.rawPct, d.penalty,
+                lg.away || 0, leaves, sec["開始時間"] || "", d.minutes, secText, d.wrong]);
+  const r = sh.getLastRow();
+  sh.getRange(r, 3).setNumberFormat("@").setValue(String(d.seat || ""));
+  if (d.penalty > 0) sh.getRange(r, 5, 1, 4).setFontColor("#c62828");
 }
 
 function sheet_(ss, name, head) {
