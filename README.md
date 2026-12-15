@@ -64,3 +64,11 @@ window.QUIZ_CONFIG = {
 ## 之後改了 Apps Script 怎麼辦？
 
 在 Apps Script 按 **部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署**，網址不會變，不用改 `config.js`。
+
+## 單元小考：親戚稱謂（kinship.html）
+
+- 網址：`https://sagesseli.github.io/mc2-quiz/kinship.html`
+- 一樣用 `config.js` 的成績表網址和班級名單，交卷後自動送出。
+- 成績只寫進「作答紀錄」（課別欄是「親戚稱謂」），不會寫進成績冊的 L01～L16。
+- 離開頁面一次扣 5 分，離開和回來的時間會記在「各大題」欄。
+- 每台裝置只能交一次卷。

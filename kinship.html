@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>親戚稱謂小考</title>
+<style>
+  :root { color-scheme:light dark; --ink:light-dark(#1f2328,#e6e8eb); --muted:light-dark(#6b7280,#9aa3af); --line:light-dark(#e5e7eb,#2c333d); --accent:#2563eb; --ok:#15803d; --bad:#dc2626; --bg:light-dark(#f8fafc,#12161c); --card:light-dark(#fff,#1a2028); --field:light-dark(#fff,#0f1318); --soft:light-dark(#f1f5f9,#232a33); }
+  :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; font-size:17px; line-height:1.6; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 80px; }
+  h1 { font-size:1.7rem; margin:0 0 12px; }
+  section, .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 18px 8px; margin-bottom:16px; }
+  h2 { font-size:1.1rem; margin:0 0 12px; }
+  h2 small { color:var(--muted); font-weight:normal; font-size:.9rem; }
+  .rules p { margin:0 0 12px; }
+  .lang { font-size:.8rem; color:var(--muted); display:block; }
+  .red { color:var(--bad); font-weight:bold; }
+  .q { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:8px 0; border-top:1px solid var(--line); }
+  .q:first-child { border-top:none; }
+  .num { color:var(--muted); min-width:1.6em; }
+  .py { font-family:ui-sans-serif,system-ui,sans-serif; min-width:7em; }
+  input[type=text], select, textarea { font:inherit; font-size:16px; padding:6px 10px; border:1px solid #94a3b8; border-radius:8px; background:var(--field); color:var(--ink); }
+  input[type=text] { width:7.5em; }
+  .bank { background:var(--soft); border-radius:8px; padding:8px 12px; margin-bottom:8px; }
+  .tf label { margin-right:14px; cursor:pointer; }
+  .mark { font-weight:bold; margin-left:4px; }
+  .mark.ok { color:var(--ok); } .mark.bad { color:var(--bad); }
+  .ans { color:var(--bad); font-size:.9rem; }
+  .namebox { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 12px; }
+  .namebox input { width:auto; flex:1; min-width:140px; }
+  button { font:inherit; min-height:44px; padding:10px 22px; border:none; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  button:disabled { opacity:.5; cursor:default; }
+  #msg, #startmsg { color:var(--bad); font-weight:bold; margin-left:8px; }
+  #quiz { display:none; }
+  #result { display:none; border:2px solid var(--accent); }
+  #result .score { font-size:2.2rem; font-weight:bold; }
+  .note { color:var(--muted); font-size:.92rem; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  #status { font-weight:bold; margin:8px 0; } #status.ok{color:var(--ok)} #status.no{color:var(--bad)}
+  #copybox { display:none; width:100%; min-height:9em; margin-top:8px; }
+  #bar { display:none; position:sticky; top:0; z-index:5; background:var(--bad); color:#fff; padding:8px 14px; border-radius:0 0 10px 10px; font-weight:bold; margin:-24px 0 16px; }
+  #warn { display:none; position:fixed; inset:0; z-index:10; background:rgba(127,0,0,.82); align-items:center; justify-content:center; padding:20px; }
+  #warn .box { background:#fff; color:#111; border:4px solid var(--bad); border-radius:14px; padding:22px; max-width:460px; text-align:center; }
+  #warn .big { color:var(--bad); font-size:1.5rem; font-weight:bold; margin:0 0 8px; }
+  #warn p { margin:0 0 10px; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+  <div id="bar"></div>
+  <h1>親戚稱謂小考</h1>
+
+  <div class="card rules" id="intro">
+    <h2>考試說明 Instructions / Hướng dẫn</h2>
+    <p><span class="lang">中文</span>請選班級和姓名，按「開始考試」。用中文輸入法打漢字作答，只打拼音不給分。考試中<span class="red">不可以離開這個頁面（切換分頁、切換 App、點到頁面外面）。每離開一次扣 5 分，並記錄離開時間。</span>寫完按「交卷」，成績會自動送給老師。</p>
+    <p><span class="lang">English</span>Choose your class and name, then press "開始考試" (Start). Type your answers in Chinese characters; pinyin only gets no points. <span class="red">During the test, do not leave this page (no switching tabs or apps, no clicking outside the page). Each time you leave, 5 points are taken off and the time is recorded.</span> When you finish, press "交卷" (Submit); your score is sent to the teacher automatically.</p>
+    <p><span class="lang">Tiếng Việt</span>Hãy chọn lớp và họ tên rồi bấm "開始考試" (Bắt đầu). Trả lời bằng chữ Hán; chỉ gõ pinyin sẽ không được điểm. <span class="red">Trong khi làm bài, không được rời khỏi trang này (không chuyển tab, không chuyển ứng dụng, không bấm ra ngoài trang). Mỗi lần rời khỏi trang sẽ bị trừ 5 điểm và ghi lại thời gian.</span> Làm xong, bấm "交卷" (Nộp bài); điểm sẽ tự động gửi cho giáo viên.</p>
+    <div class="namebox">
+      <select id="cls"></select>
+      <span id="whobox"></span>
+    </div>
+    <div class="actions"><button type="button" id="start">開始考試 Start / Bắt đầu</button><span id="startmsg"></span></div>
+  </div>
+
+  <div class="card" id="result"></div>
+
+  <form id="quiz" autocomplete="off">
+    <section><h2>一、看拼音，寫漢字 <small>（每題 2 分，共 20 分）</small></h2><div id="s1"></div></section>
+    <section><h2>二、配合題：選出正確的稱謂 <small>（每題 3 分，共 24 分）</small></h2><div id="s2"></div></section>
+    <section><h2>三、填空：寫出正確的稱謂 <small>（每題 3 分，共 24 分）</small></h2><div id="s3"></div></section>
+    <section><h2>四、反過來想 <small>（每題 3 分，共 12 分）</small></h2><div id="s4"></div></section>
+    <section><h2>五、對還是錯？ <small>（每題 4 分，共 20 分）</small></h2><div id="s5"></div></section>
+    <div class="actions"><button type="submit" id="submit">交卷 Submit / Nộp bài</button><span id="msg"></span></div>
+  </form>
+</main>
+
+<div id="warn" role="alertdialog" aria-modal="true">
+  <div class="box">
+    <p class="big">你離開了考試頁面！</p>
+    <p>You left the test page. / Bạn đã rời khỏi trang thi.</p>
+    <p class="red" id="warntxt"></p>
+    <button type="button" id="back">回到考試 Back / Quay lại</button>
+  </div>
+</div>
+
+<script>
+{
+const CFG=window.QUIZ_CONFIG||{};
+const LESSON="親戚稱謂", PENALTY=5, MIN_AWAY=1500;
+const S1=[["jiù jiu","舅舅"],["jiù mā","舅媽"],["ā yí","阿姨"],["yí zhàng","姨丈"],["wài pó","外婆"],["wài gōng","外公"],["bó bo","伯伯"],["bó mǔ","伯母"],["shú shu","叔叔"],["shěn shen","嬸嬸"]];
+const BANK=["舅舅","阿姨","伯伯","叔叔","姑姑","外婆","嬸嬸","姨丈"];
+const S2=[["媽媽的媽媽","外婆"],["爸爸的哥哥","伯伯"],["爸爸的姊姊或妹妹","姑姑"],["媽媽的哥哥或弟弟","舅舅"],["叔叔的老婆","嬸嬸"],["阿姨的老公","姨丈"],["爸爸的弟弟","叔叔"],["媽媽的姊姊或妹妹","阿姨"]];
+const S3=[["我媽媽的爸爸是我的","外公"],["我舅舅的老婆是我的","舅媽"],["我伯伯的老婆是我的","伯母"],["我爸爸的妹妹是我的","姑姑"],["我叔叔的兒子比我大，他是我的","堂哥"],["我阿姨的女兒比我小，她是我的","表妹"],["我舅舅的兒子比我小，他是我的","表弟"],["我伯伯的女兒比我大，她是我的","堂姊"]];
+const S4=[{pre:"舅舅是我媽媽的",mid:"或",post:"。",pair:["哥哥","弟弟"]},{pre:"姑姑是我爸爸的",mid:"或",post:"。",pair:["姊姊","妹妹"]},{pre:"姨丈是我",post:"的老公。",one:"阿姨"},{pre:"嬸嬸是我",post:"的老婆。",one:"叔叔"}];
+const S5=[["爸爸的哥哥叫「叔叔」。",false,"伯伯"],["媽媽的姊姊叫「阿姨」。",true],["伯伯的老婆叫「嬸嬸」。",false,"伯母"],["姑姑的兒子是我的「堂哥」。",false,"表哥"],["外公是媽媽的爸爸。",true]];
+
+const MAP={"妈":"媽","婶":"嬸","姐":"姊"};
+const norm=s=>(s||"").replace(/\s+/g,"").replace(/[。．.，,]/g,"").split("").map(c=>MAP[c]||c).join("");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const row=html=>{const d=document.createElement("div");d.className="q";d.innerHTML=html;return d;};
+const pad=n=>String(n).padStart(2,"0");
+const hms=t=>{const d=new Date(t);return`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+const secs=ms=>Math.round(ms/1000);
+
+// ---- render questions ----
+S1.forEach((q,i)=>$("s1").appendChild(row(`<span class="num">${i+1}.</span><span class="py">${q[0]}</span><input type="text" id="a1_${i}"><span class="mark" id="m1_${i}"></span>`)));
+$("s2").insertAdjacentHTML("beforebegin",`<div class="bank">選項：${BANK.join("、")}</div>`);
+const opts=`<option value="">請選擇</option>`+BANK.map(b=>`<option>${b}</option>`).join("");
+S2.forEach((q,i)=>$("s2").appendChild(row(`<span class="num">${i+1}.</span><span>${q[0]}</span><select id="a2_${i}">${opts}</select><span class="mark" id="m2_${i}"></span>`)));
+S3.forEach((q,i)=>$("s3").appendChild(row(`<span class="num">${i+1}.</span><span>${q[0]}</span><input type="text" id="a3_${i}"><span>。</span><span class="mark" id="m3_${i}"></span>`)));
+S4.forEach((q,i)=>$("s4").appendChild(row(q.pair
+  ?`<span class="num">${i+1}.</span><span>${q.pre}</span><input type="text" id="a4_${i}_0"><span>${q.mid}</span><input type="text" id="a4_${i}_1"><span>${q.post}</span><span class="mark" id="m4_${i}"></span>`
+  :`<span class="num">${i+1}.</span><span>${q.pre}</span><input type="text" id="a4_${i}_0"><span>${q.post}</span><span class="mark" id="m4_${i}"></span>`)));
+S5.forEach((q,i)=>$("s5").appendChild(row(`<span class="num">${i+1}.</span><span style="flex:1;min-width:12em">${q[0]}</span><span class="tf"><label><input type="radio" name="a5_${i}" value="1"> ○ 對</label><label><input type="radio" name="a5_${i}" value="0"> × 錯</label></span><span class="mark" id="m5_${i}"></span>`)));
+
+// ---- who are you (class + roster from config.js) ----
+const R=CFG.ROSTER||{}, classes=Object.keys(R);
+$("cls").innerHTML=`<option value="">班級 Class / Lớp</option>`+classes.map(c=>`<option>${esc(c)}</option>`).join("");
+if(classes.length===1)$("cls").value=classes[0];
+function drawWho(){
+  const k=$("cls").value, list=k?(R[k]||[]):[];
+  $("whobox").innerHTML=!k?"":list.length
+    ?`<select id="who"><option value="">姓名 Name / Họ tên</option>${list.map((p,i)=>`<option value="${i}">${esc(p.name)}（${esc(p.id)}）</option>`).join("")}</select>`
+    :`<input type="text" id="who" placeholder="姓名 Name / Họ tên">`;
+}
+$("cls").onchange=drawWho; drawWho();
+function getStudent(){
+  const k=$("cls").value, w=$("who"); if(!k||!w) return null;
+  const list=R[k]||[];
+  if(list.length){ if(w.value==="") return null; const p=list[+w.value]; return {klass:k,seat:p.id,name:p.name}; }
+  const n=w.value.trim().replace(/\s+/g,""); return n?{klass:k,seat:"",name:n}:null;
+}
+
+// ---- exam state & leave detection ----
+const KEY="kinship-quiz-v1";
+let st={started:false,done:false,t0:0,student:null,leaves:[],payload:null,sent:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+let awayAt=0;
+const inTest=()=>st.started&&!st.done;
+
+function updateBar(){
+  if(!inTest()){$("bar").style.display="none";return;}
+  $("bar").style.display="block";
+  $("bar").textContent=st.leaves.length?`考試中・已離開 ${st.leaves.length} 次，扣 ${st.leaves.length*PENALTY} 分`:"考試中・不要離開這個頁面 Do not leave / Không rời trang";
+}
+function showWarn(){
+  const n=st.leaves.length, l=st.leaves[n-1];
+  $("warntxt").innerHTML=`第 ${n} 次離開（${esc(l.out)} → ${esc(l.back)}，${l.sec} 秒），扣 ${PENALTY} 分，目前共扣 ${n*PENALTY} 分。<br>Leave #${n}: −${PENALTY} points. / Lần ${n}: trừ ${PENALTY} điểm.`;
+  $("warn").style.display="flex";
+}
+function goAway(){ if(inTest()&&!awayAt) awayAt=Date.now(); }
+function comeBack(){
+  if(!awayAt) return;
+  const d=Date.now()-awayAt, t=awayAt; awayAt=0;
+  if(d<MIN_AWAY) return;
+  st.leaves.push({out:hms(t),back:hms(Date.now()),sec:secs(d),why:"離開頁面"});
+  save(); updateBar(); showWarn();
+}
+document.addEventListener("visibilitychange",()=>{document.hidden?goAway():comeBack();});
+window.addEventListener("blur",goAway);
+window.addEventListener("focus",comeBack);
+window.addEventListener("beforeunload",e=>{if(inTest()){e.preventDefault();e.returnValue="";}});
+$("back").onclick=()=>{$("warn").style.display="none";};
+
+function startExam(){
+  st.started=true;
+  $("cls").disabled=true; if($("who"))$("who").disabled=true;
+  $("start").disabled=true; $("start").textContent="考試進行中";
+  $("whobox").insertAdjacentHTML("afterend",`<b style="align-self:center">${esc(st.student.klass)}　${esc(st.student.name)}</b>`);
+  $("cls").style.display=$("whobox").style.display="none";
+  $("quiz").style.display="block";
+  save(); updateBar();
+}
+$("start").onclick=()=>{
+  const s=getStudent();
+  if(!s){$("startmsg").textContent="請選班級和姓名 Class & name / Lớp và họ tên";return;}
+  $("startmsg").textContent=""; st.student=s; st.t0=Date.now(); startExam();
+  $("s1").scrollIntoView({behavior:"smooth"});
+};
+
+// ---- grade ----
+function mark(id,ok,ans){const m=$(id);m.className="mark "+(ok?"ok":"bad");m.innerHTML=ok?"✓":"✗"+(ans?` <span class="ans">正確：${esc(ans)}</span>`:"");}
+function grade(){
+  let score=0; const wrong=[], sec={一:0,二:0,三:0,四:0,五:0};
+  const add=(k,p)=>{score+=p;sec[k]+=p;};
+  S1.forEach((q,i)=>{const v=$("a1_"+i).value,ok=norm(v)===q[1];if(ok)add("一",2);else wrong.push(`[一] ${q[0]} → ${v||"（空白）"}（答案：${q[1]}）`);mark("m1_"+i,ok,q[1]);});
+  S2.forEach((q,i)=>{const v=$("a2_"+i).value,ok=v===q[1];if(ok)add("二",3);else wrong.push(`[二] ${q[0]} → ${v||"（空白）"}（答案：${q[1]}）`);mark("m2_"+i,ok,q[1]);});
+  S3.forEach((q,i)=>{const v=$("a3_"+i).value,ok=norm(v)===norm(q[1]);if(ok)add("三",3);else wrong.push(`[三] ${q[0]}___ → ${v||"（空白）"}（答案：${q[1]}）`);mark("m3_"+i,ok,q[1]);});
+  S4.forEach((q,i)=>{
+    let pts=0,ans,given;
+    if(q.pair){const need=q.pair.map(norm),used=new Set(),g=[0,1].map(k=>$(`a4_${i}_${k}`).value);g.forEach(v=>{const j=need.indexOf(norm(v));if(j>-1&&!used.has(j)){used.add(j);pts+=1.5;}});ans=q.pair.join("、");given=g.join("、");}
+    else{given=$(`a4_${i}_0`).value;if(norm(given)===norm(q.one))pts=3;ans=q.one;}
+    add("四",pts);if(pts<3)wrong.push(`[四] ${q.pre}___${q.post} → ${given||"（空白）"}（答案：${ans}）`);mark("m4_"+i,pts===3,ans);
+  });
+  S5.forEach((q,i)=>{const sel=document.querySelector(`input[name=a5_${i}]:checked`);const ok=!!sel&&(sel.value==="1")===q[1];if(ok)add("五",4);else wrong.push(`[五] ${q[0]} → ${sel?(sel.value==="1"?"○":"×"):"（空白）"}（答案：${q[1]?"○":"×"}）`);mark("m5_"+i,ok,q[1]?"○":"×（應該是"+q[2]+"）");});
+  return {score,wrong,sec};
+}
+
+function showResult(p){
+  const r=$("result"); r.style.display="block";
+  const lv=st.leaves.map((l,i)=>`${i+1}. ${l.out} → ${l.back}（${l.sec} 秒，${l.why}）`);
+  r.innerHTML=`<div>${esc(p.klass)}　${esc(p.name)}</div>
+    <div class="score">${p.pct} / 100</div>
+    <div>答題得分 ${p.rawPct} 分${st.leaves.length?`　<span class="red">離開頁面 ${st.leaves.length} 次，扣 ${p.penalty} 分</span>`:"　離開頁面 0 次"}</div>
+    ${lv.length?`<div class="red" style="font-size:.92rem;margin-top:6px">${lv.map(esc).join("<br>")}</div>`:""}
+    <div id="status">正在把成績送給老師…… Sending… / Đang gửi…</div>
+    <div class="actions" id="bk" hidden><button type="button" class="secondary" id="copy">複製成績 Copy / Sao chép</button></div>
+    <textarea id="copybox" readonly></textarea>`;
+  const text=`親戚稱謂小考\n${p.klass} ${p.seat} ${p.name}\n最後成績：${p.pct} / 100（答題 ${p.rawPct}，扣 ${p.penalty}）\n離開頁面：${st.leaves.length} 次${lv.length?"\n"+lv.join("\n"):""}\n錯題：\n${p.wrong||"無"}`;
+  $("copy").onclick=()=>{navigator.clipboard.writeText(text).then(()=>{$("copy").textContent="已複製 ✓";}).catch(()=>{const b=$("copybox");b.value=text;b.style.display="block";b.select();});};
+  r.scrollIntoView({behavior:"smooth"});
+}
+function setStatus(ok,msg){const s=$("status");s.className=ok?"ok":"no";s.textContent=msg;if(!ok)$("bk").hidden=false;st.sent=ok;save();}
+
+async function send(p){
+  if(!CFG.SCRIPT_URL){setStatus(false,"老師還沒設定成績表，請按「複製成績」傳給老師。");return;}
+  const body=JSON.stringify(p);
+  try{
+    const r=await fetch(CFG.SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body});
+    const j=await r.json().catch(()=>({ok:r.ok}));
+    if(j&&j.ok)setStatus(true,"成績已經送給老師了！ Sent to teacher. / Đã gửi cho giáo viên.");
+    else setStatus(false,"成績沒有送出，請按「複製成績」傳給老師。");
+  }catch(e){
+    try{await fetch(CFG.SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body});
+      setStatus(true,"成績已經送出了！ Sent. / Đã gửi.");$("bk").hidden=false;}
+    catch(e2){setStatus(false,"網路有問題，成績沒有送出。請按「複製成績」傳給老師。");}
+  }
+}
+
+let armed=false;
+$("quiz").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(st.done) return;
+  if(!armed){armed=true;$("submit").textContent="確定交卷？再按一次 Confirm / Xác nhận";$("msg").textContent="交卷後不能修改。";return;}
+  $("msg").textContent="";
+  const g=grade();
+  const cut=st.leaves.length*PENALTY, pct=Math.max(0,g.score-cut), now=Date.now();
+  const sections={"一 看拼音寫漢字":`${g.sec.一}/20`,"二 配合題":`${g.sec.二}/24`,"三 填空":`${g.sec.三}/24`,"四 反過來想":`${g.sec.四}/12`,"五 對錯":`${g.sec.五}/20`,
+    "開始時間":hms(st.t0),"離開畫面":st.leaves.length?`${st.leaves.length}次（${st.leaves.map(l=>`${l.out}→${l.back}`).join("、")}）`:"0次","扣分":`-${cut}（原始 ${g.score}）`};
+  const p={lesson:LESSON,lessonTitle:"親戚稱謂小考",klass:st.student.klass,seat:st.student.seat,name:st.student.name,attempt:1,
+    score:g.score,max:100,pct,rawPct:g.score,penalty:cut,sections,sectionOrder:Object.keys(sections),
+    log:{start:new Date(st.t0).toISOString(),away:st.leaves.length,leaves:st.leaves},
+    wrong:g.wrong.join("\n"),minutes:Math.round((now-st.t0)/600)/100,submittedAt:new Date(now).toISOString()};
+  st.done=true; st.payload=p; save(); updateBar();
+  document.querySelectorAll("#quiz input,#quiz select").forEach(el=>el.disabled=true);
+  $("submit").disabled=true; $("submit").textContent="已交卷";
+  showResult(p); send(p);
+});
+
+// ---- restore after reload / reopening ----
+try{
+  const old=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(old&&old.started){
+    st=Object.assign(st,old);
+    if(st.done&&st.payload){
+      $("intro").style.display="none";
+      showResult(st.payload);
+      if(st.sent) setStatus(true,"成績已經送給老師了！（這份考卷你已經交過了）"); else send(st.payload);
+    } else {
+      st.leaves.push({out:hms(Date.now()),back:hms(Date.now()),sec:0,why:"重新整理/關閉頁面"});
+      startExam(); showWarn();
+    }
+  }
+}catch(e){}
+}
+</script>
+</body>
+</html>
